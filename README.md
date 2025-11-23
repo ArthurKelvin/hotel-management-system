@@ -48,7 +48,7 @@ hotel-management-system/
 ### Prerequisites
 
 - Node.js 18+ and npm
-- PostgreSQL 12+
+- Supabase account (free tier available) or PostgreSQL 12+ for local development
 - Git
 
 ### Setup Steps
@@ -63,16 +63,25 @@ hotel-management-system/
    npm run install-all
    ```
 
-3. **Configure database**
-   - Create a PostgreSQL database
+3. **Set up Supabase Database**
+   
+   **Option A: Using Supabase (Recommended)**
+   - Create a free account at [supabase.com](https://supabase.com)
+   - Create a new project
+   - Go to Project Settings → Database
+   - Copy the connection string (URI format)
+   - Copy `backend/.env.example` to `backend/.env`
+   - Paste the connection string as `DATABASE_URL` in `backend/.env`
+   
+   **Option B: Local PostgreSQL**
+   - Install PostgreSQL locally
+   - Create a database: `CREATE DATABASE hotel_management;`
    - Copy `backend/.env.example` to `backend/.env`
    - Update database credentials in `backend/.env`
 
 4. **Initialize database**
-   ```bash
-   cd backend
-   npm run migrate
-   ```
+   - The schema will be automatically created on first server start
+   - Or manually run: `psql -U postgres -d your_database -f backend/database/schema.sql`
 
 5. **Start development servers**
    ```bash
@@ -96,6 +105,23 @@ hotel-management-system/
 
 Create `backend/.env` with the following:
 
+**For Supabase (Recommended):**
+```env
+NODE_ENV=production
+PORT=5000
+SERVER_URL=http://localhost:5000
+
+# Supabase Connection String
+DATABASE_URL=postgresql://postgres:[YOUR-PASSWORD]@[PROJECT-REF].supabase.co:5432/postgres
+
+JWT_SECRET=your_super_secret_jwt_key
+JWT_EXPIRES_IN=24h
+
+SESSION_SECRET=your_session_secret
+BCRYPT_ROUNDS=12
+```
+
+**For Local PostgreSQL:**
 ```env
 NODE_ENV=production
 PORT=5000
@@ -208,20 +234,27 @@ See individual route files in `backend/routes/` for complete API documentation.
 ## Backup & Restore
 
 ### Database Backup
+
+**For Supabase:**
+- Use Supabase Dashboard → Database → Backups (automatic backups available)
+- Or use pg_dump with connection string:
+```bash
+pg_dump "postgresql://postgres:[PASSWORD]@[PROJECT-REF].supabase.co:5432/postgres" > backup.sql
+```
+
+**For Local PostgreSQL:**
 ```bash
 pg_dump -U postgres hotel_management > backup.sql
 ```
 
 ### Database Restore
 ```bash
-psql -U postgres hotel_management < backup.sql
+psql "postgresql://postgres:[PASSWORD]@[PROJECT-REF].supabase.co:5432/postgres" < backup.sql
 ```
 
 ### Automated Backups
-Set up a cron job to run daily backups:
-```bash
-0 2 * * * pg_dump -U postgres hotel_management > /backups/hotel_$(date +\%Y\%m\%d).sql
-```
+- Supabase provides automatic daily backups on paid plans
+- For local: Set up a cron job to run daily backups
 
 ## Troubleshooting
 

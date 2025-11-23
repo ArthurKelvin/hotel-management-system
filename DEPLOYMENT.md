@@ -41,21 +41,10 @@
 curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
 sudo apt-get install -y nodejs
 
-# Install PostgreSQL
-sudo apt-get install postgresql postgresql-contrib
-
 # Install Nginx
 sudo apt-get install nginx
-```
 
-### Step 3: Database Setup
-
-```bash
-# Create database user
-sudo -u postgres psql
-CREATE USER hotel_user WITH PASSWORD 'your_secure_password';
-CREATE DATABASE hotel_management OWNER hotel_user;
-\q
+# Note: No need to install PostgreSQL - using Supabase cloud database
 ```
 
 ### Step 4: Application Setup
@@ -69,17 +58,15 @@ npm run install-all
 
 # Configure environment
 cp backend/.env.example backend/.env
-nano backend/.env  # Edit with your settings
+nano backend/.env  # Edit with your Supabase connection string
 ```
 
-### Step 5: Initialize Database
+### Step 5: Set Up Supabase Database
 
-```bash
-cd backend
-npm run migrate
-# Or manually:
-psql -U hotel_user -d hotel_management -f database/schema.sql
-```
+1. Create a Supabase project at [supabase.com](https://supabase.com)
+2. Get your connection string from Project Settings → Database
+3. Add it to `backend/.env` as `DATABASE_URL`
+4. The schema will be automatically initialized on first server start
 
 ### Step 6: Build Frontend
 

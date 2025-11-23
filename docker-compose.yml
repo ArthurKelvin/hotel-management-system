@@ -1,23 +1,8 @@
 version: '3.8'
 
 services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: hotel_management_db
-    environment:
-      POSTGRES_DB: hotel_management
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # Note: Using Supabase for database - no local PostgreSQL needed
+  # Set DATABASE_URL in backend/.env with your Supabase connection string
 
   backend:
     build:
@@ -27,11 +12,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: hotel_management
-      DB_USER: postgres
-      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET:-change_this_secret}
       SESSION_SECRET: ${SESSION_SECRET:-change_this_secret}
     ports:
@@ -40,9 +21,6 @@ services:
       - ./backend:/app
       - ./logs:/app/logs
       - ./uploads:/app/uploads
-    depends_on:
-      postgres:
-        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -56,6 +34,5 @@ services:
       - backend
     restart: unless-stopped
 
-volumes:
-  postgres_data:
+# No volumes needed - using Supabase cloud database
 
